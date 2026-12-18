@@ -6,7 +6,6 @@
    "rate": 48000
   },
   "cores": [
-   "Maldita Castilla",
    "Cursed Castilla",
    "DonutDodo",
    "CashCowDX"
@@ -261,6 +260,63 @@
    "scanout_counter": 973537280,
    "video_ctrl": 973078528
   }
+ },
+ "pinedra-es2": {
+  "audio": {},
+  "cores": [
+   "Maldita Castilla"
+  ],
+  "ctrl": {},
+  "description": "Pinedra GPU ES2 profile core: drawn through Mesa's pinedra driver (EGL/GLES2); no engine-side DDR map",
+  "fb_default": [
+   320,
+   240
+  ],
+  "mem_wc": null,
+  "regions": {
+   "core": {
+    "base": 805306368,
+    "fields": {
+     "CTRL": {
+      "off": 16777216,
+      "phys": 822083584,
+      "size": 0
+     },
+     "FB0": {
+      "off": 0,
+      "phys": 805306368,
+      "size": 0
+     },
+     "FB1": {
+      "off": 8388608,
+      "phys": 813694976,
+      "size": 0
+     },
+     "FB2": {
+      "off": 58720256,
+      "phys": 864026624,
+      "size": 0
+     },
+     "FB3": {
+      "off": 260046848,
+      "phys": 1065353216,
+      "size": 0
+     },
+     "FENCE": {
+      "off": 16781312,
+      "phys": 822087680,
+      "size": 0
+     },
+     "OWNER": {
+      "off": 16781320,
+      "phys": 822087688,
+      "size": 0
+     }
+    },
+    "size": 268435456
+   }
+  },
+  "roles": {}
  },
  "solarus-fabric": {
   "audio": {

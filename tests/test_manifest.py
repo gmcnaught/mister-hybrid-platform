@@ -66,8 +66,8 @@ class Manifest(unittest.TestCase):
             mp.render(m, Path(tempfile.mkdtemp()), None)
 
     def test_corename_with_space(self):
-        m = mp.load_manifest(manifest(name="MalditaCastilla", extra_port='corename = "Maldita Castilla"'))
-        self.assertEqual(m["port"]["gamedir"], "MalditaCastilla")
+        m = mp.load_manifest(manifest(name="CursedCastilla", extra_port='corename = "Cursed Castilla"'))
+        self.assertEqual(m["port"]["gamedir"], "CursedCastilla")
         for bad in (" Maldita Castilla", "Maldita Castilla ", "Maldita/Castilla", "Maldita;C"):
             with self.assertRaisesRegex(mp.ManifestError, "CONF_STR name"):
                 mp.load_manifest(manifest(name="MalditaCastilla", extra_port=f'corename = "{bad}"'))
@@ -93,6 +93,31 @@ class Manifest(unittest.TestCase):
         for bad in ("32", "-1", "true", '"19"'):
             with self.assertRaisesRegex(mp.ManifestError, "osd_reset"):
                 mp.load_manifest(manifest(extra_launch=f"osd_reset = {bad}"))
+
+    def test_launch_extra_runs_in_launcher(self):
+        d = Path(tempfile.mkdtemp())
+        (d / "launch-extra.sh").write_text('echo "port extra ran"\n')
+        p = d / "mister-port.toml"
+        p.write_text(manifest(extra_launch='extra = "launch-extra.sh"').read_text())
+        out = Path(tempfile.mkdtemp())
+        mp.render(mp.load_manifest(p), out, None)
+        sh = (out / "games/CashCowDX/launch.sh").read_text()
+        self.assertIn('[launch] extra) ---\necho "port extra ran"\n', sh)
+        # before launch_lib takes over: mh_main never returns
+        self.assertLess(sh.index("port extra ran"), sh.index("platform/launch_lib.sh\"\nmh_main"))
+        out2 = Path(tempfile.mkdtemp())
+        mp.render(mp.load_manifest(manifest()), out2, None)
+        self.assertNotIn("[launch] extra", (out2 / "games/CashCowDX/launch.sh").read_text())
+
+    def test_pinedra_es2_has_no_fabric(self):
+        m = mp.load_manifest(ROOT / "examples/maldita.castilla/mister-port.toml")
+        out = Path(tempfile.mkdtemp())
+        mp.render(m, out, None)
+        sh = (out / "games/gmloader/launch.sh").read_text()
+        self.assertIn("MH_FABRIC_GATE=0", sh)
+        self.assertIn("MH_MEM_WC=0", sh)
+        self.assertFalse((out / "games/gmloader/platform/mem_wc").exists())
+        self.assertTrue((out / "games/gmloader/platform/mister_map_pinedra_es2.env").exists())
 
     def test_engine_log_is_a_name(self):
         with self.assertRaisesRegex(mp.ManifestError, "engine_log"):

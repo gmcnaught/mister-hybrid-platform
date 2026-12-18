@@ -14,7 +14,7 @@ Design, inventory and migration order: [`docs/design.md`](docs/design.md).
 
 | Path | Status | What it is |
 |---|---|---|
-| `spec/profiles/*.toml` | ✅ | One DDR-map **profile** per FPGA core: `gm-fabric`, `solarus-fabric`, `openbor-classic`. Each lists regions, fields, control-block words, the mem_wc window, and **roles** (`video_ctrl`, `joy_p1`, `audio_ring`, `scanout_counter`, …) |
+| `spec/profiles/*.toml` | ✅ | One DDR-map **profile** per FPGA core: `gm-fabric`, `solarus-fabric`, `openbor-classic`, `pinedra-es2` (Pinedra GPU's ES2 profile core: the engine draws through Mesa's pinedra driver, so the profile has no fabric gate and no mem_wc). Each lists regions, fields, control-block words, the mem_wc window, and **roles** (`video_ctrl`, `joy_p1`, `audio_ring`, `scanout_counter`, …) |
 | `spec/gen.py` → `spec/generated/` | ✅ | C headers, SystemVerilog `.vh`, shell `.env`, Python/JSON, the runtime `mister_profiles.h` table, `mister_cores.tsv` (CORENAME → profile) |
 | `spec/conform.py` + `spec/conformance/*.toml` | ✅ | Fails when a port's hand-typed constant disagrees with its profile. It generalises solarus `test_wire_constants.py` |
 | `device/mem_wc/` | ✅ | The write-combining `/dev/mem` kernel module: source, build script and prebuilt `.ko`s |

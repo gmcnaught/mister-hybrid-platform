@@ -155,7 +155,7 @@ MREG="$MG/platform/hybrid.d/Maldita Castilla.conf"
 [ ! -e "$MF/linux" ] && ok || bad "maldita render wrote under linux/"
 has "$MREG" "^launcher=/media/fat/games/gmloader/launch.sh$" "maldita registry launcher"
 has "$MREG" "^noengine=/media/fat/games/gmloader/NOENGINE$" "maldita registry noengine"
-has "$MREG" "^osd_reset=19$" "maldita registry osd_reset"
+has "$MREG" "^osd_reset=25$" "maldita registry osd_reset"
 has "$MREG" "^reset_clear=/tmp/mister-hybrid/MalditaCastilla.lock/pid$" "maldita registry reset_clear"
 [ -f "$MF/_Other/Maldita Castilla.mgl" ] && ok || bad "maldita mgl name"
 has "$MF/Scripts/MalditaCastilla.sh" "grep -q '\[g\]mloader/launch.sh'" "maldita Scripts: launcher_running pattern"
@@ -170,36 +170,33 @@ has "$INI" "^main=$MG/platform/MiSTer_hybrid$" "maldita toggle: main line"
 [ "$(grep -c '^\[Maldita Castilla\]$' "$INI")" = 1 ] && ok || bad "maldita toggle: duplicated section"
 
 # The rendered launcher: cwd = gamedir, engine log name, test env after the port env,
-# fail pattern -> wedged.
+# and no fabric gate (pinedra-es2 has no fabric: the driver owns the core).
 mkdir -p "$M/tmp" "$M/proc" "$MF/games/gmloader" "$MF/_Other"
 printf '#!/bin/sh\n[ "$1" = -n ] && shift 2\nexec "$@"\n' > "$T/bin/nice"; chmod +x "$T/bin/nice"
 cat > "$MF/games/gmloader/gmloader" <<'EOS'
 #!/bin/sh
-echo "gmloader $* cwd=$(pwd) blitter=$GMLOADER_BLITTER ld=$LD_LIBRARY_PATH"
-echo "fabric bring-up ${STUB_BRINGUP:-ok}"
+echo "gmloader $* cwd=$(pwd) blitter=$GMLOADER_BLITTER present=$GMLOADER_PRESENT driver=$GALLIUM_DRIVER ld=$LD_LIBRARY_PATH dri=$LIBGL_DRIVERS_PATH"
+echo "EGL renderer: Pinedra GPU ES2"
 trap 'exit 0' TERM
 while :; do sleep 0.2; done
 EOS
 chmod +x "$MF/games/gmloader/gmloader"
-echo 'export GMLOADER_BLITTER=0' > "$MF/games/gmloader/bench.env"
+echo 'export GMLOADER_BLITTER=7' > "$MF/games/gmloader/bench.env"
 : > "$MF/_Other/MalditaCastilla_20260925.rbf"
 echo "Maldita Castilla" > "$M/tmp/CORENAME"
-mrun() { env PATH="$T/bin:$PATH" MH_ROOT="$M" MH_DEVMEM=devmem MH_CPU_ISOLATE=0 MH_GATE_WINDOW=0 "$@" bash "$MG/launch.sh"; }
+mrun() { env PATH="$T/bin:$PATH" MH_ROOT="$M" MH_DEVMEM=devmem MH_CPU_ISOLATE=0 MH_GATE_WINDOW=0 bash "$MG/launch.sh"; }
 MLOG="$MF/logs/MalditaCastilla/maldita.log"
 mrun & LPID=$!
-for _ in $(seq 1 100); do grep -q "fabric gate" "$MLOG" 2>/dev/null && break; sleep 0.1; done
-has "$MLOG" "gmloader -c gmloader.json cwd=$MF/games/gmloader blitter=0 ld=$MF/games/gmloader/mesa:$MF/games/gmloader" "maldita: cwd, env, test env overrides"
-has "$MLOG" "fabric gate: done" "maldita: gate sampled"
+for _ in $(seq 1 100); do grep -q "EGL renderer" "$MLOG" 2>/dev/null && break; sleep 0.1; done
+sleep 0.5
+has "$MLOG" "gmloader -c gmloader.json cwd=$MF/games/gmloader blitter=7 present=egl driver=pinedra ld=$MF/games/gmloader/mesa:$MF/games/gmloader dri=$MF/games/gmloader/mesa" "maldita: cwd, env, test env overrides"
+has "$MLOG" "profile=pinedra-es2" "maldita: profile"
+grep -q "fabric gate" "$MLOG" && bad "maldita: a fabric gate ran on a profile without a fabric" || ok
+grep -q "mem_wc" "$MLOG" && bad "maldita: mem_wc touched with mem_wc = false" || ok
 echo MENU > "$M/tmp/CORENAME"
 for _ in $(seq 1 100); do kill -0 "$LPID" 2>/dev/null || break; sleep 0.1; done
 wait "$LPID" 2>/dev/null; LPID=""
-echo "Maldita Castilla" > "$M/tmp/CORENAME"
-rm -f "$MLOG"; mrun STUB_BRINGUP=SOFT-FAILED MH_MAX_RETRIES=0 & LPID=$!
-for _ in $(seq 1 100); do grep -q "fabric gate:" "$MLOG" 2>/dev/null && break; sleep 0.1; done
-has "$MLOG" "fabric gate: engine reports 'fabric bring-up SOFT-FAILED'" "maldita: fail pattern"
-echo MENU > "$M/tmp/CORENAME"
-for _ in $(seq 1 100); do kill -0 "$LPID" 2>/dev/null || break; sleep 0.1; done
-wait "$LPID" 2>/dev/null; LPID=""
+has "$MLOG" "watchdog: core changed" "maldita: watchdog"
 
 # --- a CONF_STR name with a space and a game dir that differs from the name -----
 S="$T/spaced"; SF="$S/media/fat"; mkdir -p "$S"
