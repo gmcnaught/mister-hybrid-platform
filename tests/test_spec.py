@@ -45,7 +45,7 @@ def load_dir(**files):
 class SpecValidation(unittest.TestCase):
     def test_real_profiles_load(self):
         ps = mister_spec.load_all()
-        self.assertEqual(set(ps), {"gm-fabric", "solarus-fabric", "openbor-classic"})
+        self.assertEqual(set(ps), {"gm-fabric", "solarus-fabric", "openbor-classic", "pinedra-es2"})
         self.assertEqual(ps["gm-fabric"].role_phys()["scanout_counter"], 0x3BFB0018)
         self.assertEqual(ps["solarus-fabric"].role_phys()["scanout_counter"], 0x3A070000)
 

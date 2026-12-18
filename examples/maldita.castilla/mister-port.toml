@@ -1,26 +1,27 @@
 # Maldita Castilla expressed as a platform manifest (mirrors
-# maldita.castilla-mister/games/Maldita Castilla/launch.sh at 2026-09-26).
-# Exercises the keys for an install that predates the platform layout: a CONF_STR
-# core name with a space, a game dir (games/gmloader) that differs from the name,
-# the MGL name, the engine log name, the bench env and the OSD Reset restart.
+# maldita.castilla-mister's mister-port.toml as of v0.5.0, on Pinedra GPU's ES2
+# profile core). Exercises the keys for an install that predates the platform
+# layout: a CONF_STR core name with a space, a game dir (games/gmloader) that
+# differs from the name, the MGL name, the engine log name, the bench env, the
+# OSD Reset restart, and a profile without a fabric (no gate, no mem_wc).
 [port]
 name     = "MalditaCastilla"
 title    = "Maldita Castilla"
 corename = "Maldita Castilla"
 gamedir  = "gmloader"
 mgl      = "Maldita Castilla"
-profile  = "gm-fabric"
+profile  = "pinedra-es2"
 engine   = "gmloader"
 
 [launch]
 process       = "gmloader"
 command       = ["nice", "-n", "-10", "./gmloader", "-c", "gmloader.json"]
 engine_log    = "maldita.log"
-ready_pattern = "fabric bring-up"
-fail_pattern  = "fabric bring-up SOFT-FAILED"
+ready_pattern = "EGL renderer: Pinedra GPU ES2"
 test_env      = "$MH_GAMEDIR/bench.env"
-osd_reset     = 19
-env = { GMLOADER_BLITTER = "2", GMLOADER_RASTER = "mfgpu", LD_LIBRARY_PATH = "$MH_GAMEDIR/mesa:$MH_GAMEDIR" }
+osd_reset     = 25
+mem_wc        = false
+env = { GMLOADER_PRESENT = "egl", GMLOADER_BLITTER = "0", GMLOADER_EGL_RENDERER = "Pinedra GPU ES2", LD_LIBRARY_PATH = "$MH_GAMEDIR/mesa:$MH_GAMEDIR", LIBGL_DRIVERS_PATH = "$MH_GAMEDIR/mesa", EGL_PLATFORM = "surfaceless", LIBGL_ALWAYS_SOFTWARE = "1", GALLIUM_DRIVER = "pinedra" }
 
 [scripts]
 required_files = [ ["mygame.apk", "copy it from the release zip (see README.md)"], ["gmloader.json", "extract the release zip over /media/fat again"] ]

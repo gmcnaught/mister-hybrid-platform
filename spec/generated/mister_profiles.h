@@ -31,8 +31,9 @@ typedef struct {
     uint32_t role[MISTER_ROLE__COUNT]; /* physical address, 0 = absent */
 } mister_profile_t;
 
-static const char *const mister_cores_gm_fabric[] = { "Maldita Castilla", "Cursed Castilla", "DonutDodo", "CashCowDX", 0 };
+static const char *const mister_cores_gm_fabric[] = { "Cursed Castilla", "DonutDodo", "CashCowDX", 0 };
 static const char *const mister_cores_openbor_classic[] = { "OpenBOR", 0 };
+static const char *const mister_cores_pinedra_es2[] = { "Maldita Castilla", 0 };
 static const char *const mister_cores_solarus_fabric[] = { "Solarus", 0 };
 
 static const mister_profile_t mister_profiles[] = {
@@ -49,12 +50,18 @@ static const mister_profile_t mister_profiles[] = {
         { 0x3A000000u, 0x3A000040u, 0x3A040040u, 0x3A000008u, 0x3A000018u, 0x3A000020u, 0x3A000028u, 0x3A000030u, 0x3A000038u, 0x3A0D0000u, 0x3A070000u, 0x00000000u },
     },
     {
+        "pinedra-es2", mister_cores_pinedra_es2, 320, 240,
+        0x00000000u, 0x00000000u,
+        { {0, 0} }, 0,
+        { 0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u, 0x00000000u },
+    },
+    {
         "solarus-fabric", mister_cores_solarus_fabric, 320, 240,
         0x3B000000u, 0x01200000u,
         { {0x3B001000u, 0x3B080000u}, {0x3B081000u, 0x3C200000u} }, 2,
         { 0x3A000000u, 0x3A000040u, 0x3A040040u, 0x3A000008u, 0x3A000018u, 0x3A000020u, 0x3A000028u, 0x3A000030u, 0x3A000038u, 0x3A0D0000u, 0x3A070000u, 0x3B000000u },
     },
 };
-#define MISTER_PROFILE_COUNT 3
+#define MISTER_PROFILE_COUNT 4
 
 #endif /* MISTER_PROFILES_H */

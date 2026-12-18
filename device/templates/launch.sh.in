@@ -26,6 +26,7 @@ mh_port_env() {
     MH_ENGINE_CMD=(@COMMAND@)
 @ENV_EXPORTS@
 }
+@LAUNCH_EXTRA@
 
 # shellcheck disable=SC1091
 . "$MH_GAMEDIR/platform/launch_lib.sh"

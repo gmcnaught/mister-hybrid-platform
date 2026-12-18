@@ -52,6 +52,9 @@ Manifest (mister-port.toml):
     test_env      = "$MH_GAMEDIR/bench.env"   # optional: sourced before and after the port env
     osd_reset     = 19                        # optional: CONF_STR "T" status bit whose OSD pulse
                                               # makes MiSTer_hybrid restart the launcher
+    extra         = "dist/launch-extra.sh"    # optional snippet, relative to the manifest, run by
+                                              # launch.sh on every start before launch_lib.sh
+                                              # (before the core check; keep it idempotent)
 
     [launch.select]                           # optional: OSD file-select mode
     file = "/media/fat/config/Solarus.s0"     # default /media/fat/config/<corename>.s0
@@ -226,6 +229,10 @@ def render(m: dict, out: Path, hook_binary: Path | None) -> list[Path]:
     for entry in scripts.get("required_files", []):
         f, hint = (entry + [""])[:2] if isinstance(entry, list) else (entry, "")
         req.append(f'[ -f "$GAMEDIR/{f}" ] || die {dq(f"missing $GAMEDIR/{f}" + (f" -- {hint}" if hint else ""))}')
+    launch_extra = ""
+    if "extra" in launch:
+        launch_extra = ("\n# --- port-specific (mister-port.toml [launch] extra) ---\n"
+                        + (m["_dir"] / launch["extra"]).read_text().rstrip("\n") + "\n")
     extra = ""
     if "extra" in scripts:
         extra = "\n# --- port-specific (mister-port.toml [scripts] extra) ---\n" + (m["_dir"] / scripts["extra"]).read_text()
@@ -289,6 +296,7 @@ def render(m: dict, out: Path, hook_binary: Path | None) -> list[Path]:
         "ENV_EXPORTS": "\n".join(env_lines),
         "REQUIRED_FILES": "\n".join(req),
         "SCRIPTS_EXTRA": extra,
+        "LAUNCH_EXTRA": launch_extra,
         "LEGACY_MAIN": legacy_main,
         "PLATFORM_VERSION": platform_version(),
     }

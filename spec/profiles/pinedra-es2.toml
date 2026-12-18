@@ -1,0 +1,28 @@
+# pinedra-es2 — Pinedra GPU's OpenGL ES 2.0 profile core (catallo/pinedra-gpu,
+# fpga/own with PND_ES2=1), renamed per port with fpga/mkconfstr.py --name so
+# /tmp/CORENAME and the MiSTer.ini section stay the port's own.
+#
+# The engine never touches DDR itself: it draws through EGL/GLES2 and Mesa's
+# pinedra Gallium driver (driver/es2), whose device layer (driver/src/dev.c,
+# dev_open_es2) owns the core's whole window, claims the core, rings its command
+# ring and waits on its fences. Sound goes through ALSA (/dev/MrAudio), input
+# through MiSTer's joystick devices. So this profile declares the window for
+# reference only and has no fabric (no gate, no stall watch) and no mem_wc.
+# Source: pinedra-gpu driver/src/dev.h (PND_WINDOW, PND_CTRL, PND_FB0..3).
+name        = "pinedra-es2"
+description = "Pinedra GPU ES2 profile core: drawn through Mesa's pinedra driver (EGL/GLES2); no engine-side DDR map"
+cores       = ["Maldita Castilla"]
+fb_default  = [320, 240]
+
+[regions.core]
+base = 0x30000000
+size = 0x10000000      # 0x3000_0000 .. 0x3FFF_FFFF, the driver's mapping
+
+[regions.core.fields]
+FB0   = 0x0000000
+FB1   = 0x0800000
+CTRL  = 0x1000000      # control block
+FENCE = 0x1001000
+OWNER = 0x1001008      # the claim of the program that drives the core
+FB2   = 0x3800000
+FB3   = 0xF800000
