@@ -184,7 +184,7 @@ chmod +x "$MF/games/gmloader/gmloader"
 echo 'export GMLOADER_BLITTER=7' > "$MF/games/gmloader/bench.env"
 : > "$MF/_Other/MalditaCastilla_20260925.rbf"
 echo "Maldita Castilla" > "$M/tmp/CORENAME"
-mrun() { env PATH="$T/bin:$PATH" MH_ROOT="$M" MH_DEVMEM=devmem MH_CPU_ISOLATE=0 MH_GATE_WINDOW=0 "$@" bash "$MG/launch.sh"; }
+mrun() { env PATH="$T/bin:$PATH" MH_ROOT="$M" MH_DEVMEM=devmem MH_CPU_ISOLATE=0 MH_GATE_WINDOW=0 bash "$MG/launch.sh"; }
 MLOG="$MF/logs/MalditaCastilla/maldita.log"
 mrun & LPID=$!
 for _ in $(seq 1 100); do grep -q "EGL renderer" "$MLOG" 2>/dev/null && break; sleep 0.1; done
